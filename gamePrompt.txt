@@ -1,0 +1,173 @@
+V0 Prompt — College Quiz Duel (Frontend Only, Tournament Mode)
+Build a single-machine, frontend-only web app for a college-wide quiz competition. The app must use React + TypeScript (strict), Zustand with persist (localStorage), and Tailwind CSS. No backend.
+This is a turn-based 1v1 quiz duel inside a single-elimination tournament (even number of teams ≤ 30).
+
+Core Game Rules
+Turn Logic
+Two teams per match.
+Teams alternate turns after every answer (correct or wrong).
+No consecutive turns.
+GM can manually switch team using keys Q and W.
+Strikes
+Each team gets 2 strikes per question.
+When a team answers incorrectly:
+Show one X for that team.
+If they answer incorrectly again (2nd strike), their turn immediately switches.
+Do NOT block them from answering later.
+Strikes reset automatically when moving to the next question.
+Important:
+There is NO rule where a team is locked out of the question. Keep it simple and fun.
+
+Scoring Rules
+Each question has 4 options.
+Options contain:
+{
+  id: 1|2|3|4,
+  optionAnswer: string,
+  point: 1|2|3|4,
+  isDouble?: boolean
+}
+
+Pressing keys 1,2,3,4 selects option for active team.
+Points are awarded immediately.
+If isDouble === true, award point * 2.
+Double points only apply in:
+Semi-finals
+Finals
+Last 2 questions of Finals JSON (these will have isDouble true)
+
+Question System
+You have:
+Normal question JSON (easy/medium/hard, 100 each)
+Special JSON file for Semi-Finals and Finals (7 questions total)
+Final 2 questions have isDouble: true on options
+Requirements:
+In Admin panel, add a toggle switch:
+"Enable Special Rounds Mode"
+When enabled:
+Unlock a file input field to upload a special JSON file
+System replaces current question pool with special questions
+Total questions = 7
+Last 2 are double-point questions
+Normal rounds use the standard difficulty JSON system.
+Prevent question repetition using:
+Shuffled pools per difficulty
+Pointer per difficulty (persisted)
+
+Undo Feature (Key: U)
+When key U is pressed:
+The current question resets:
+Hide revealed options
+Reset strikes
+Points remain unchanged.
+DO NOT remove awarded points automatically.
+Additionally:
+Show a small input field for GM:
+"Manual Point Adjustment"
+Select team
+Enter +/- number
+Apply adjustment
+All adjustments must be logged in match history.
+
+Tournament Structure
+Accept even number of teams ≤ 30.
+Generate single-elimination bracket.
+Allow byes if needed.
+Persist full tournament in Zustand.
+Each completed match must store:
+{
+  id,
+  teamA,
+  teamB,
+  finalScoreA,
+  finalScoreB,
+  winner,
+  events[],
+  createdAt,
+  deletedAt?: number | null
+}
+
+
+Soft Delete Rounds
+Add "Delete Round" button:
+Soft delete only → set deletedAt = timestamp
+Do NOT remove from storage.
+Hide deleted rounds from active bracket.
+Provide Archive view to restore.
+Optional permanent delete after confirmation.
+
+Export Features
+Provide buttons:
+Export Current Round
+JSON
+CSV
+Export All Rounds
+JSON
+CSV
+CSV format should include:
+matchId, teamA, teamB, scoreA, scoreB, winner, createdAt
+All exports must download as files.
+
+Tie Rule (Death Match)
+If final scores are equal:
+Automatically trigger “Death Match Mode”
+Background turns red
+Load one sudden-death question
+One correct answer wins instantly
+Still alternating turns
+No double strikes confusion
+First correct answer wins
+This mode must feel visually intense.
+
+End of Round Winner Display
+When match ends:
+Display winner name large in center
+Add animated sparkles/confetti
+Slight glow animation around winning team
+Show final scores
+Add “Proceed to Next Match” button
+Make it visually celebratory and beautiful.
+
+Keyboard Controls
+1–4 → select options
+Q / W → switch active team
+U → undo/reset current question
+Space → Next question (optional)
+Disable keys during transitions
+Debounce inputs
+
+Persistence
+Persist everything necessary:
+Teams
+Scores
+Bracket
+Current match state
+Question pointers
+Special round mode state
+Uploaded special JSON (store parsed version)
+Reloading the page must restore state fully.
+
+UI Requirements
+Top-left: Team A (name, score, 2 strike X icons)
+Top-right: Team B
+Active team highlighted with glow
+Options large and clear
+Revealed options visually disabled
+Admin panel for:
+Upload JSON
+Toggle special mode
+Export
+Reset competition
+Archive view
+Must be usable on a laptop connected to projector.
+
+Acceptance Criteria
+Alternating turns always enforced.
+2 strikes shown visually but no lock-out rule.
+Double points applied only when isDouble true.
+Special mode replaces question pool correctly.
+Undo resets question state but keeps points.
+Manual point adjustment works and logs event.
+Soft delete hides round but preserves data.
+Tie triggers red death match mode.
+Winner screen has confetti/sparkles animation.
